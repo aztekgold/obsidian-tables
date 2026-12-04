@@ -227,6 +227,8 @@ div.json-table-btn--active:hover {
 }
 
 .json-table-drag-handle-content {
+  display: flex;
+  align-items: center;
   justify-content: center;
   color: var(--text-muted);
 }
@@ -1871,7 +1873,7 @@ th.json-table-buttons-th {
   flex: 0 0 44px !important;
   min-width: 44px !important;
   border-right: 1px solid var(--background-modifier-border);
-  padding: 0;
+  padding: 8px 12px;
 }
 
 /* Actions Cell */

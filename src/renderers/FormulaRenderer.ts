@@ -1,6 +1,6 @@
 // src/renderers/FormulaRenderer.ts
 import { App } from 'obsidian';
-import { format } from 'date-fns';
+import { formatDate as format } from '../utils/dateFormat';
 import { ICellRenderer } from './ICellRenderer';
 import { AgentableRow, ColumnDef } from '../types';
 import { FormulaHandler } from '../FormulaHandler';
@@ -20,7 +20,7 @@ function formatFormulaValue(value: unknown, resultKind: string | undefined): str
       try {
         return format(new Date(timestamp), FORMULA_DATE_DISPLAY_FORMAT);
       } catch {
-        // Fall through to the raw value if date-fns can't format it.
+        // Fall through to the raw value if the date can't be formatted.
       }
     }
   }

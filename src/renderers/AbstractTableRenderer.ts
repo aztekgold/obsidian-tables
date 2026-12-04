@@ -1,4 +1,5 @@
 
+import { cellToString } from '../utils/cellValue';
 import { TableData, ColumnDef, AgentableRow, ViewDef, JsonTableSettings, DEFAULT_SETTINGS } from '../types';
 import { JsonTableView } from '../JsonTableView';
 // (no direct obsidian imports needed here)
@@ -159,10 +160,30 @@ export abstract class AbstractTableRenderer implements IViewManagerHost, IMenuMa
     }
 
     protected async addNewRow(): Promise<void> {
-        const newRow: AgentableRow = {
-            id: generateRowId(),
-            cells: Object.fromEntries(this.data.columns.map(col => [col.id, '']))
-        };
+        const cells = Object.fromEntries(this.data.columns.map(col => [col.id, ''])) as Record<string, unknown>;
+
+        // Prefill from the active filters so a row added while filtered
+        // doesn't immediately vanish from view. Only operators that pin down
+        // an unambiguous value are used - "is" for any column, and
+        // "contains" for multi-select (where it's an option-membership
+        // check, so the value can just be added to the new row's list).
+        // Other operators (starts with, greater than, does not contain,
+        // etc.) don't determine a single value, so those columns stay blank.
+        this.filterHandler.getCurrentFilterRules().forEach(rule => {
+            if (!rule.value) return;
+            const column = this.data.columns.find(c => c.id === rule.columnId);
+            if (!column) return;
+
+            if (rule.operator === 'is') {
+                cells[rule.columnId] = rule.value;
+            } else if (rule.operator === 'contains' && isMultiSelectColumn(column)) {
+                const existing = cellToString(cells[rule.columnId]).split(',').filter(Boolean);
+                if (!existing.includes(rule.value)) existing.push(rule.value);
+                cells[rule.columnId] = existing.join(',');
+            }
+        });
+
+        const newRow: AgentableRow = { id: generateRowId(), cells };
         this.data.rows.push(newRow);
         await this.view.saveTableData(this.data);
         this.render();
@@ -215,11 +236,11 @@ export abstract class AbstractTableRenderer implements IViewManagerHost, IMenuMa
         searchInput.addEventListener('click', (e) => e.stopPropagation());
         searchInput.addEventListener('mousedown', (e) => e.stopPropagation());
 
-        let searchDebounceTimer: ReturnType<typeof setTimeout>;
+        let searchDebounceTimer: number | undefined;
         searchInput.addEventListener('input', () => {
             this.searchHandler.setQuery(searchInput.value);
             window.clearTimeout(searchDebounceTimer);
-            searchDebounceTimer = setTimeout(() => this.render(), 200);
+            searchDebounceTimer = window.setTimeout(() => this.render(), 200);
         });
 
         // Restore focus/cursor only if the search box truly had focus right

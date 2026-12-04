@@ -4,7 +4,7 @@ import { ICellRenderer } from './ICellRenderer';
 import { AgentableRow, ColumnDef, DateFormat } from '../types';
 import flatpickr from 'flatpickr';
 // flatpickr CSS is included in styles.scss
-import { format } from 'date-fns';
+import { formatDate as format } from '../utils/dateFormat';
 import { cellToString } from '../utils/cellValue';
 
 // Map to store instances associated with TD elements
@@ -12,7 +12,7 @@ const flatpickrInstances = new WeakMap<HTMLElement, flatpickr.Instance>();
 
 export class DateRenderer implements ICellRenderer {
 
-  // Map format names to date-fns format strings
+  // Map format names to the format strings understood by formatDate
   private formatMap: Record<DateFormat, string> = {
     'MMMM D, YYYY': 'MMMM d, yyyy',
     'MMM D': 'MMM d',

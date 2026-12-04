@@ -355,9 +355,18 @@ export class TableMenuManager {
                             if (isActive) return;
 
                             if (t.value === 'select' || t.value === 'select-multi') {
+                                const hadOptions = column.type === 'select' || column.type === 'multiselect';
+                                const existingOptions = column.constraints?.options ?? [];
                                 column.type = 'select';
                                 const isMulti = t.value === 'select-multi';
-                                const mergedOptions = this.mergeDerivedOptions(column.constraints?.options ?? [], data, column.id);
+                                // Cells on a select/multi-select column already store valid
+                                // option values (comma-joined when multi), so deriving options
+                                // from raw cell text here would turn a multi-select's joined
+                                // value into one bogus concatenated option. Only scan cell data
+                                // for new options when coming from a non-option column type.
+                                const mergedOptions = hadOptions
+                                    ? existingOptions
+                                    : this.mergeDerivedOptions(existingOptions, data, column.id);
                                 column.constraints = { ...column.constraints, options: mergedOptions.length ? mergedOptions : defaultSelectOptions, multiSelect: isMulti };
                             } else if (t.value === 'date') {
                                 column.type = 'date';
@@ -657,11 +666,11 @@ export class TableMenuManager {
             };
             runValidation(formulaInput.value);
 
-            let formulaDebounceTimer: ReturnType<typeof setTimeout>;
+            let formulaDebounceTimer: number | undefined;
             const applyFormulaChange = (displayValue: string) => {
                 runValidation(displayValue);
                 window.clearTimeout(formulaDebounceTimer);
-                formulaDebounceTimer = setTimeout(() => {
+                formulaDebounceTimer = window.setTimeout(() => {
                     const result = this.host.formulaHandler.validate(displayValue, data.columns);
                     const { text: storageText } = formulaToStorageText(displayValue, data.columns);
                     column.constraints = { ...column.constraints, formula: storageText, formulaResultKind: result.valid ? result.resultKind : undefined };

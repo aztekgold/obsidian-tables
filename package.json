@@ -26,7 +26,6 @@
   },
   "dependencies": {
     "@aztekgold/agentable": "^1.0.0",
-    "date-fns": "^4.1.0",
     "flatpickr": "^4.6.13",
     "monkey-around": "^3.0.0"
   }

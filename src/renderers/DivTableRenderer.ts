@@ -63,7 +63,7 @@ export class DivTableRenderer extends AbstractTableRenderer {
         this.renderHeader(tableWrapper);
         this.renderBody(tableWrapper, rowsToRender);
 
-        this.renderAddRowButton(this.container);
+        this.renderAddRowButton(this.container, rowsToRender.length);
         this.renderBulkActionBar();
 
         window.requestAnimationFrame(() => {
@@ -202,7 +202,7 @@ export class DivTableRenderer extends AbstractTableRenderer {
         });
     }
 
-    private renderAddRowButton(container: Element) {
+    private renderAddRowButton(container: Element, visibleRowCount: number) {
         const wrapper = container.createDiv({ cls: 'json-table-add-row-wrapper' });
         // Use standard button classes + icon (as array)
         const addBtn = wrapper.createEl('button', {
@@ -212,9 +212,12 @@ export class DivTableRenderer extends AbstractTableRenderer {
         addBtn.appendChild(icon);
         addBtn.appendChild(document.createTextNode(' Add row'));
 
-        const rowCountValue = this.data.rows.length;
+        const totalRowCount = this.data.rows.length;
+        const label = visibleRowCount === totalRowCount
+            ? `${totalRowCount} Row${totalRowCount !== 1 ? 's' : ''}`
+            : `${visibleRowCount} of ${totalRowCount} Row${totalRowCount !== 1 ? 's' : ''}`;
         wrapper.createDiv({
-            text: `${rowCountValue} Row${rowCountValue !== 1 ? 's' : ''}`,
+            text: label,
             cls: 'json-table-row-count'
         });
         addBtn.addEventListener('click', () => { void this.addNewRow(); });

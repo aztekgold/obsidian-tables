@@ -627,7 +627,7 @@ export default class JsonTablePlugin extends Plugin {
         try {
             const file = await this.app.vault.create(filePath, fileContent);
             // Add a small delay to ensure file is fully written before opening
-            await new Promise(resolve => setTimeout(resolve, 100));
+            await new Promise(resolve => window.setTimeout(resolve, 100));
             // Open in the current leaf or a new one
             const leaf = this.app.workspace.getLeaf('tab'); // Open in a new tab for clarity
             await leaf.openFile(file);
@@ -749,7 +749,7 @@ export default class JsonTablePlugin extends Plugin {
         try {
             const file = await this.app.vault.create(filePath, fileContent);
             // Add a small delay to ensure file is fully written and cached before opening
-            await new Promise(resolve => setTimeout(resolve, 100));
+            await new Promise(resolve => window.setTimeout(resolve, 100));
             const leaf = this.app.workspace.getLeaf('tab');
             await leaf.openFile(file);
         } catch (error) {

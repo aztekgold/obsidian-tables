@@ -109,8 +109,7 @@ export class FilterHandler {
     columnSelect.addEventListener('change', () => {
       rule.columnId = columnSelect.value;
       rebuildOperatorOptions();
-      updateValueVisibility();
-      updateValueInputMode();
+      renderValueControl();
       void this.applyFiltersAndRerender();
     });
 
@@ -154,27 +153,9 @@ export class FilterHandler {
     operatorSelect.addEventListener('mousedown', (e) => e.stopPropagation());
     operatorSelect.addEventListener('change', () => {
       rule.operator = operatorSelect.value as FilterOperator;
-      updateValueVisibility();
-      updateValueInputMode();
+      renderValueControl();
       void this.applyFiltersAndRerender();
     });
-
-    const valueInput = expression.createEl('input', {
-      type: 'text',
-      placeholder: 'Empty',
-      cls: 'metadata-input metadata-input-text',
-    });
-    valueInput.addEventListener('click', (e) => e.stopPropagation());
-    valueInput.addEventListener('mousedown', (e) => e.stopPropagation());
-
-    const updateValueVisibility = () => {
-      if (rule.operator === 'isEmpty' || rule.operator === 'isNotEmpty') {
-        valueInput.addClass('json-table-is-hidden');
-      } else {
-        valueInput.removeClass('json-table-is-hidden');
-      }
-    };
-    updateValueVisibility();
 
     // Greater-than/less-than on a date column compares numeric timestamps
     // (how date cells are stored), so the value must be entered as a real
@@ -194,21 +175,65 @@ export class FilterHandler {
       const [year, month, day] = value.split('-').map(Number);
       return String(new Date(year, month - 1, day).getTime());
     };
-    const updateValueInputMode = () => {
-      const useDateInput = isDateRangeFilter();
-      valueInput.type = useDateInput ? 'date' : 'text';
-      valueInput.value = useDateInput ? timestampToDateInputValue(rule.value) : (rule.value || '');
-    };
-    updateValueInputMode();
 
-    let debounceTimer: ReturnType<typeof setTimeout>;
-    valueInput.addEventListener('input', () => {
-      rule.value = isDateRangeFilter() ? dateInputValueToTimestamp(valueInput.value) : valueInput.value;
-      window.clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => this.applyFiltersAndRerender(), 400);
-    });
+    // Select/multi-select columns already constrain cells to a fixed list of
+    // options, so let the filter value be picked from that list instead of
+    // free-typed - avoids typos/casing mismatches that would silently never
+    // match, and lets "Add row" prefill a new row with a value guaranteed to
+    // be a real option (see AbstractTableRenderer.addNewRow).
+    const isOptionColumn = (): boolean => !!getColumn()?.constraints?.options?.length;
 
     const rowActions = expression.createDiv({ cls: 'filter-row-actions' });
+
+    let valueEl: HTMLInputElement | HTMLSelectElement | null = null;
+    const renderValueControl = () => {
+      valueEl?.remove();
+
+      if (rule.operator === 'isEmpty' || rule.operator === 'isNotEmpty') {
+        valueEl = null;
+        return;
+      }
+
+      if (isOptionColumn()) {
+        const select = createEl('select');
+        select.addClass('dropdown');
+        const emptyOption = select.createEl('option', { text: 'Select a value…', value: '' });
+        emptyOption.disabled = true;
+        (getColumn()?.constraints?.options || []).forEach(opt => {
+          const option = select.createEl('option', { text: opt.value, value: opt.value });
+          if (opt.value === rule.value) option.selected = true;
+        });
+        if (!rule.value) emptyOption.selected = true;
+        select.addEventListener('click', (e) => e.stopPropagation());
+        select.addEventListener('mousedown', (e) => e.stopPropagation());
+        select.addEventListener('change', () => {
+          rule.value = select.value;
+          void this.applyFiltersAndRerender();
+        });
+        expression.insertBefore(select, rowActions);
+        valueEl = select;
+        return;
+      }
+
+      const useDateInput = isDateRangeFilter();
+      const input = createEl('input');
+      input.type = useDateInput ? 'date' : 'text';
+      input.placeholder = 'Empty';
+      input.addClass('metadata-input', 'metadata-input-text');
+      input.value = useDateInput ? timestampToDateInputValue(rule.value) : (rule.value || '');
+      input.addEventListener('click', (e) => e.stopPropagation());
+      input.addEventListener('mousedown', (e) => e.stopPropagation());
+      let debounceTimer: number | undefined;
+      input.addEventListener('input', () => {
+        rule.value = useDateInput ? dateInputValueToTimestamp(input.value) : input.value;
+        window.clearTimeout(debounceTimer);
+        debounceTimer = window.setTimeout(() => { void this.applyFiltersAndRerender(); }, 400);
+      });
+      expression.insertBefore(input, rowActions);
+      valueEl = input;
+    };
+    renderValueControl();
+
     const deleteBtn = rowActions.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': 'Remove filter' } });
     deleteBtn.appendChild(createIconElement(ICON_NAMES.trash, 14));
     deleteBtn.addEventListener('click', (e) => {
