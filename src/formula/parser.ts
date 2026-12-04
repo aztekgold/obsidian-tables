@@ -42,7 +42,7 @@ export function parseFormula(source: string): FormulaNode {
     if (tok.type === 'operator' && (tok.value === '==' || tok.value === '>' || tok.value === '<')) {
       advance();
       const right = parseAdditive();
-      left = { kind: 'binaryOp', op: tok.value as '==' | '>' | '<', left, right };
+      left = { kind: 'binaryOp', op: tok.value, left, right };
     }
     return left;
   }

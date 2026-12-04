@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { ICellRenderer } from './ICellRenderer';
 import { AgentableRow, ColumnDef } from '../types';
 import { FormulaHandler } from '../FormulaHandler';
+import { cellToString } from '../utils/cellValue';
 
 // Mirrors Notion: a formula that resolves to a date is always shown as a
 // proper formatted date, automatically - no per-column format setting, no
@@ -14,7 +15,7 @@ const FORMULA_DATE_DISPLAY_FORMAT = 'yyyy/MM/dd';
 function formatFormulaValue(value: unknown, resultKind: string | undefined): string {
   if (value == null || value === '') return '';
   if (resultKind === 'date') {
-    const timestamp = typeof value === 'number' ? value : parseInt(String(value), 10);
+    const timestamp = typeof value === 'number' ? value : parseInt(cellToString(value), 10);
     if (!isNaN(timestamp)) {
       try {
         return format(new Date(timestamp), FORMULA_DATE_DISPLAY_FORMAT);
@@ -23,7 +24,7 @@ function formatFormulaValue(value: unknown, resultKind: string | undefined): str
       }
     }
   }
-  return String(value);
+  return cellToString(value);
 }
 
 // Read-only: Formula cells are computed from other columns in the same row,

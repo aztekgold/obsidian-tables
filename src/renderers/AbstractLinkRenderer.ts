@@ -1,6 +1,7 @@
 import { App } from 'obsidian';
 import { ICellRenderer } from './ICellRenderer';
 import { AgentableRow, ColumnDef } from '../types';
+import { cellToString } from '../utils/cellValue';
 
 export abstract class AbstractLinkRenderer implements ICellRenderer {
   protected abstract buildLink(displayEl: HTMLElement, val: string): void;
@@ -16,7 +17,7 @@ export abstract class AbstractLinkRenderer implements ICellRenderer {
   ): void {
     container.empty();
 
-    const stringValue = value == null ? '' : String(value);
+    const stringValue = value == null ? '' : cellToString(value);
     let currentValue = stringValue;
 
     const displayEl = container.createDiv({ cls: 'json-table-text-span' });

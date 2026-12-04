@@ -22,13 +22,13 @@ export class JsonFileHandler implements ITableFileHandler {
     }
 
     try {
-      const raw = JSON.parse(content);
+      const raw = JSON.parse(content) as Record<string, unknown>;
 
       let data: TableData;
       if (isOldFormat(raw)) {
         data = migrateToAgentable(raw, file.name);
       } else {
-        data = raw as TableData;
+        data = raw as unknown as TableData;
       }
 
       ensureViewsValid(data);

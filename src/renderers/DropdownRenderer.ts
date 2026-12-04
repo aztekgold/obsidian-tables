@@ -4,6 +4,7 @@ import { ICellRenderer } from './ICellRenderer';
 import { AgentableRow, ColumnDef } from '../types';
 
 import { DropdownMenu } from '../ui/DropdownMenu';
+import { cellToString } from '../utils/cellValue';
 
 export class DropdownRenderer implements ICellRenderer {
   public render(
@@ -88,7 +89,7 @@ export class DropdownRenderer implements ICellRenderer {
       app,
       anchor: newWrapper,
       options: column.constraints?.options || [],
-      selectedValues: value ? [String(value)] : [],
+      selectedValues: value ? [cellToString(value)] : [],
       multiSelect: false,
       onSelect: (selectedValue) => {
         value = selectedValue;
@@ -122,7 +123,7 @@ export class DropdownRenderer implements ICellRenderer {
   ) {
     const allOptions = column.constraints?.options || [];
 
-    const strValue = value == null ? '' : String(value);
+    const strValue = value == null ? '' : cellToString(value);
     wrapper.empty();
 
     // Show empty state if no value

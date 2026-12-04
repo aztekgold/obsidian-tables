@@ -1,4 +1,5 @@
 import { AgentableRow, ColumnDef } from './types';
+import { cellToString } from './utils/cellValue';
 
 /**
  * Ephemeral, per-instance free-text search that filters rows client-side.
@@ -28,7 +29,7 @@ export class SearchHandler {
     return rows.filter(row =>
       columns.some(col => {
         const cellValue = row.cells[col.id];
-        return cellValue != null && String(cellValue).toLowerCase().includes(query);
+        return cellValue != null && cellToString(cellValue).toLowerCase().includes(query);
       })
     );
   }

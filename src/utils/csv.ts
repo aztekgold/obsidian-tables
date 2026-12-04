@@ -3,6 +3,7 @@
  */
 
 import { ColumnDef, AgentableRow } from '../types';
+import { cellToString } from './cellValue';
 
 /**
  * Escapes a string for use in a CSV field.
@@ -95,7 +96,7 @@ export function generateCsv(columns: ColumnDef[], rows: AgentableRow[]): string 
     csvRows.push(headerRow);
 
     rows.forEach(row => {
-        const rowData = columns.map(col => escapeCsvField(String(row.cells[col.id] ?? '')));
+        const rowData = columns.map(col => escapeCsvField(cellToString(row.cells[col.id])));
         csvRows.push(rowData.join(','));
     });
 

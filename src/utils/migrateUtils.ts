@@ -140,7 +140,7 @@ export function migrateToAgentable(raw: Record<string, unknown>, filename: strin
             return {
               id: (fId?.startsWith('flt_') ? fId : `flt_${fId ?? _generateFilterId()}`) as `flt_${string}`,
               columnId: fObj.columnId as string,
-              operator: (OPERATOR_MAP[fObj.operator as string] ?? fObj.operator) as FilterOperator,
+              operator: (OPERATOR_MAP[fObj.operator as string] ?? fObj.operator),
               value: fObj.value as string | undefined,
             };
           }),
@@ -190,7 +190,7 @@ export function ensureViewsValid(data: TableData): void {
       col.display = { ...col.display, dateFormat: constraintsAny.dateFormat as string };
       const c = { ...(col.constraints as unknown as Record<string, unknown>) };
       delete c.dateFormat;
-      col.constraints = c as typeof col.constraints;
+      col.constraints = c;
     }
   });
 }

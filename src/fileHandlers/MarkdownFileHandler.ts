@@ -1,8 +1,9 @@
-import { App, TFile, parseYaml, stringifyYaml } from 'obsidian';
+import { App, FrontMatterCache, TFile, parseYaml, stringifyYaml } from 'obsidian';
 import { TableData, AGENTABLE_VERSION } from '../types';
 import { ITableFileHandler } from './ITableFileHandler';
 import { createDefaultView } from '../utils/fileUtils';
 import { isOldFormat, migrateToAgentable, ensureViewsValid } from '../utils/migrateUtils';
+import { cellToString } from '../utils/cellValue';
 
 const CODE_BLOCK_START = '```json-table';
 const CODE_BLOCK_END = '```';
@@ -25,7 +26,7 @@ export class MarkdownFileHandler implements ITableFileHandler {
     if (!frontmatter) {
       const fmMatch = content.match(/^---\s*([\s\S]*?)\s*---/);
       if (fmMatch) {
-        try { frontmatter = parseYaml(fmMatch[1]); } catch { /* ignore */ }
+        try { frontmatter = parseYaml(fmMatch[1]) as FrontMatterCache | undefined; } catch { /* ignore */ }
       }
     }
 
@@ -53,7 +54,7 @@ export class MarkdownFileHandler implements ITableFileHandler {
     }
 
     try {
-      const raw = JSON.parse(jsonContent);
+      const raw = JSON.parse(jsonContent) as Record<string, unknown> | null;
       if (!raw || typeof raw !== 'object' || !Array.isArray(raw.columns) || !Array.isArray(raw.rows)) {
         throw new Error('Invalid table JSON structure: missing columns or rows.');
       }
@@ -62,7 +63,7 @@ export class MarkdownFileHandler implements ITableFileHandler {
       if (isOldFormat(raw)) {
         data = migrateToAgentable(raw, file.name);
       } else {
-        data = raw as TableData;
+        data = raw as unknown as TableData;
       }
 
       ensureViewsValid(data);
@@ -98,7 +99,7 @@ export class MarkdownFileHandler implements ITableFileHandler {
     data.rows.forEach(row => {
       linkColumnIds.forEach(colId => {
         const val = row.cells[colId];
-        if (val) linkPaths.add(String(val));
+        if (val) linkPaths.add(cellToString(val));
       });
     });
 
@@ -113,7 +114,7 @@ export class MarkdownFileHandler implements ITableFileHandler {
       const fmMatch = existingContent.match(/^---\s*([\s\S]*?)\s*---/);
       if (fmMatch && fmMatch[1]) {
         try {
-          frontmatter = parseYaml(fmMatch[1]) || {};
+          frontmatter = (parseYaml(fmMatch[1]) as Record<string, unknown> | null) || {};
           body = existingContent.substring(fmMatch[0].length).trimStart();
         } catch {
           frontmatter = {};

@@ -90,7 +90,7 @@ export class ViewManager {
             }
         };
 
-        renameInput.addEventListener('blur', handleRename);
+        renameInput.addEventListener('blur', () => { void handleRename(); });
         renameInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') { e.preventDefault(); renameInput.blur(); }
             else if (e.key === 'Escape') { e.preventDefault(); renameInput.value = nameWithoutExt; renameInput.blur(); }

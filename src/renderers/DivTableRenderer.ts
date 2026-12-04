@@ -141,7 +141,7 @@ export class DivTableRenderer extends AbstractTableRenderer {
                     if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
                 });
                 tr.addEventListener('dragleave', () => { tr.removeClass('is-dragover-top'); tr.removeClass('is-dragover-bottom'); });
-                tr.addEventListener('drop', async (e) => {
+                tr.addEventListener('drop', (e) => { void (async () => {
                     e.stopPropagation(); tr.removeClass('is-dragover-top'); tr.removeClass('is-dragover-bottom');
                     const currentIndex = draggedRowIndex; draggedRowIndex = null; tr.draggable = false;
                     if (currentIndex === null || currentIndex === originalRowIndex) return;
@@ -149,7 +149,7 @@ export class DivTableRenderer extends AbstractTableRenderer {
                     this.data.rows.splice(originalRowIndex, 0, movedRow);
                     await this.view.saveTableData(this.data);
                     this.render();
-                });
+                })(); });
                 tr.addEventListener('dragend', () => { tr.draggable = false; tr.removeClass('is-dragging'); tr.removeClass('is-dragover-top'); tr.removeClass('is-dragover-bottom'); draggedRowIndex = null; });
             }
 
@@ -161,9 +161,9 @@ export class DivTableRenderer extends AbstractTableRenderer {
             const cellContent = deleteCell.createDiv({ cls: 'json-table-cell-btn-wrapper' });
             const deleteButton = cellContent.createDiv({ cls: 'json-table-btn json-table-btn--icon', attr: { 'aria-label': 'Delete row', title: 'Delete row' } });
             deleteButton.appendChild(createIconElement(ICON_NAMES.trash, 14));
-            deleteButton.addEventListener('click', async (e) => {
+            deleteButton.addEventListener('click', (e) => {
                 e.stopPropagation();
-                if (originalRowIndex > -1) { this.data.rows.splice(originalRowIndex, 1); await this.view.saveTableData(this.data); this.render(); }
+                if (originalRowIndex > -1) { this.data.rows.splice(originalRowIndex, 1); void this.view.saveTableData(this.data).then(() => this.render()); }
             });
         });
     }
@@ -198,7 +198,7 @@ export class DivTableRenderer extends AbstractTableRenderer {
             // above) so a formula can still resolve a reference to a column
             // the user has hidden from this view - visibility is a display
             // concern, not a reason for a formula to break.
-            renderer.render(this.view.app, td, value, col, onCellChange, row, this.data.columns);
+            renderer.render(this.view.app, td, value, col, (newValue: string) => { void onCellChange(newValue); }, row, this.data.columns);
         });
     }
 

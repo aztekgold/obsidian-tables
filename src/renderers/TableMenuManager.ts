@@ -7,6 +7,7 @@ import { setIcon } from 'obsidian';
 import { positionPopup, attachPopupCleanup } from '../utils/popup';
 import { generateColId } from '../utils/migrateUtils';
 import { FormulaHandler, formulaToDisplayText, formulaToStorageText } from '../FormulaHandler';
+import { cellToString } from '../utils/cellValue';
 
 export interface IMenuManagerHost {
     data: TableData;
@@ -245,7 +246,7 @@ export class TableMenuManager {
         data.rows.forEach(row => {
             const raw = row.cells[columnId];
             if (raw === null || raw === undefined || raw === '') return;
-            const value = String(raw);
+            const value = cellToString(raw);
             if (known.has(value)) return;
             known.add(value);
             options.push({ value, color: 'default' });

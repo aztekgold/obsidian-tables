@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.1 (2026-12-04)
+
+### Improvements
+
+- Resolved all errors reported by Obsidian's community plugin review linter (`eslint-plugin-obsidianmd`), in preparation for listing in the community plugin directory.
+- Raised `minAppVersion` to 1.4.10 to match the Obsidian APIs the plugin already relies on (e.g. `AbstractInputSuggest`, `Vault.process`).
+- Cell values are now stringified through a single helper, so malformed object values display as JSON rather than `[object Object]` in cells, search, sort, filters and CSV export.
+- Async event handlers (row drag/drop, row delete, filter removal, view rename) no longer leave unhandled promises.
+
 ## 1.5.0 (2026-07-27)
 
 ### New Features

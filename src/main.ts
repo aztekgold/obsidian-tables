@@ -8,6 +8,7 @@ import {
     Setting,
     Notice,
     TAbstractFile, // Represents files OR folders
+    ViewState,
 } from 'obsidian';
 import {
     JsonTableView
@@ -36,6 +37,7 @@ import { around } from 'monkey-around';
 import { parseCsv } from './utils/csv';
 import { getHandlerForFile, createDefaultView } from './utils/fileUtils';
 import { generateRowId, generateColId } from './utils/migrateUtils';
+import { cellToString } from './utils/cellValue';
 
 
 
@@ -130,12 +132,11 @@ export default class JsonTablePlugin extends Plugin {
     // Safely patch setViewState to intercept .table.md files before they open as markdown.
     // This eliminates the "flash" of the markdown view.
     patchSetViewState() {
-        const plugin = this;
+        const app = this.app;
         const patch = around(WorkspaceLeaf.prototype, {
             setViewState(next) {
-                        // The wrapper must match the original signature for monkey-around
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                return function (this: WorkspaceLeaf, viewState: any, ...args: any[]) {
+                // The wrapper must match the original signature for monkey-around
+                return function (this: WorkspaceLeaf, viewState: ViewState, eState?: unknown) {
                     // Check if Obsidian is trying to open a file
                     const stateObj: Record<string, unknown> | undefined = viewState?.state;
                     if (viewState && stateObj && stateObj.file) {
@@ -145,9 +146,9 @@ export default class JsonTablePlugin extends Plugin {
                             // Case 1: .table.md (Prevent Markdown Flash)
                             if (viewState.type === 'markdown' && filePath.endsWith('.table.md')) {
                                 // Verify it's one of our tables using metadata cache (fast)
-                                const file = plugin.app.vault.getAbstractFileByPath(filePath);
+                                const file = app.vault.getAbstractFileByPath(filePath);
                                 if (file instanceof TFile) {
-                                    const cache = plugin.app.metadataCache.getFileCache(file);
+                                    const cache = app.metadataCache.getFileCache(file);
                                     if (cache?.frontmatter?.['json-table-plugin']) {
                                         // FORCE the view type to be our custom view
                                         viewState.type = VIEW_TYPE_JSON_TABLE;
@@ -164,7 +165,7 @@ export default class JsonTablePlugin extends Plugin {
                             }
                         }
                     }
-                    return next.call(this, viewState, ...args);
+                    return next.call(this, viewState, eState);
                 }
             }
         });
@@ -525,7 +526,7 @@ export default class JsonTablePlugin extends Plugin {
 
     // --- Settings Loading/Saving ---
     async loadSettings() {
-        this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+        this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData() as Partial<JsonTableSettings> | null);
     }
 
     async saveSettings() {
@@ -710,8 +711,8 @@ export default class JsonTablePlugin extends Plugin {
         }
 
         // Create columns from CSV headers
-        const columns = csvData.columns.map((header, index) => ({
-            id: `col_${index.toString(36)}` as `col_${string}`,
+        const columns = csvData.columns.map((header, index): TableData['columns'][number] => ({
+            id: `col_${index.toString(36)}`,
             name: header,
             type: 'text' as const,
             display: { width: 150 }
@@ -791,7 +792,7 @@ export default class JsonTablePlugin extends Plugin {
                     linkColumns.forEach(colId => {
                         const val = row.cells[colId];
                         if (val) {
-                            const newValue = predicate(String(val));
+                            const newValue = predicate(cellToString(val));
                             if (newValue !== null && newValue !== val) {
                                 row.cells[colId] = newValue;
                                 dataChanged = true;

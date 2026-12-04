@@ -2,6 +2,7 @@
 import { ColumnDef, AgentableRow } from '../types';
 import { FormulaNode } from './ast';
 import { isMultiSelectColumn } from '../utils/columnUtils';
+import { cellToString } from '../utils/cellValue';
 
 // BOOLEAN is kept distinct from TEXT (even though both render as plain
 // strings) so if()'s condition argument can require "an actual comparison"
@@ -214,7 +215,7 @@ function inferFunctionCallKind(name: string, args: FormulaNode[], columns: Colum
 }
 
 function toNumber(value: unknown): number {
-  return typeof value === 'number' ? value : parseFloat(String(value ?? ''));
+  return typeof value === 'number' ? value : parseFloat(cellToString(value));
 }
 
 // Evaluates the AST against a single row's cells. Assumes inferKind has
@@ -240,7 +241,7 @@ export function evaluateNode(node: FormulaNode, row: AgentableRow, columns: Colu
         }
         return num;
       }
-      return raw == null ? '' : String(raw);
+      return raw == null ? '' : cellToString(raw);
     }
     case 'binaryOp': {
       const leftVal = evaluateNode(node.left, row, columns);
@@ -285,7 +286,7 @@ function evaluateFunctionCall(name: string, args: FormulaNode[], row: AgentableR
       const col = resolveColumn(source.columnId, columns);
       if (!col) throw new FormulaTypeError(`Unknown column reference "${source.columnId}"`);
       const rawValue = row.cells[col.id];
-      const haystack = rawValue == null ? '' : String(rawValue);
+      const haystack = rawValue == null ? '' : cellToString(rawValue);
       const needle = String(evaluateNode(needleNode, row, columns));
 
       if (isMultiSelectColumn(col)) {

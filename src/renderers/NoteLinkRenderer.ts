@@ -4,6 +4,7 @@ import { App } from 'obsidian';
 import { ICellRenderer } from './ICellRenderer';
 import { AgentableRow, ColumnDef } from '../types';
 import { FileSuggest } from '../suggesters/FileSuggest';
+import { cellToString } from '../utils/cellValue';
 
 export class NoteLinkRenderer implements ICellRenderer {
 
@@ -25,7 +26,7 @@ export class NoteLinkRenderer implements ICellRenderer {
     });
 
     // Start by rendering the display mode, passing the column info
-    this.renderDisplay(app, wrapper, value == null ? '' : String(value), column, onChange);
+    this.renderDisplay(app, wrapper, value == null ? '' : cellToString(value), column, onChange);
   }
 
   /** Renders the link (or "empty" state) */

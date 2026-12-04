@@ -31,7 +31,7 @@ export class InlineTableRenderer extends MarkdownRenderChild {
   onload() {
     try {
       // Parse the JSON from the code block
-      this.data = JSON.parse(this.source);
+      this.data = JSON.parse(this.source) as TableData;
 
       // Validate the structure
       if (!this.data || typeof this.data !== 'object' || !Array.isArray(this.data.columns) || !Array.isArray(this.data.rows)) {
@@ -113,7 +113,7 @@ export class InlineTableRenderer extends MarkdownRenderChild {
         while ((match = codeBlockRegex.exec(content)) !== null) {
           const matchedContent = match[1].trim();
           try {
-            const parsedMatch = JSON.parse(matchedContent);
+            const parsedMatch = JSON.parse(matchedContent) as TableData;
             const matchViewId = parsedMatch.views?.[0]?.id;
 
             if (matchViewId === this.tableViewId) {

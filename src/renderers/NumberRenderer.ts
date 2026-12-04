@@ -2,6 +2,7 @@
 import { App } from 'obsidian';
 import { ICellRenderer } from './ICellRenderer';
 import { AgentableRow, ColumnDef } from '../types';
+import { cellToString } from '../utils/cellValue';
 
 export class NumberRenderer implements ICellRenderer {
     public render(
@@ -16,7 +17,7 @@ export class NumberRenderer implements ICellRenderer {
         container.empty();
 
         // Ensure value is a string for display in the span
-        const stringValue = value === null || value === undefined ? "" : String(value);
+        const stringValue = value === null || value === undefined ? "" : cellToString(value);
 
         const span = container.createEl('span', {
             cls: 'json-table-text-span json-table-number-span'

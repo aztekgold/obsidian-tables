@@ -5,6 +5,7 @@ import { positionPopup, attachPopupCleanup } from './utils/popup';
 import { createDefaultView } from './utils/fileUtils';
 import { generateFilterId } from './utils/migrateUtils';
 import { isNumericColumn as isColumnNumeric } from './FormulaHandler';
+import { cellToString } from './utils/cellValue';
 
 export class FilterHandler {
   constructor(
@@ -210,14 +211,15 @@ export class FilterHandler {
     const rowActions = expression.createDiv({ cls: 'filter-row-actions' });
     const deleteBtn = rowActions.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': 'Remove filter' } });
     deleteBtn.appendChild(createIconElement(ICON_NAMES.trash, 14));
-    deleteBtn.addEventListener('click', async (e) => {
+    deleteBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       const currentRules = this.getCurrentFilterRules();
       currentRules.splice(index, 1);
       this.setCurrentFilterRules(currentRules);
-      await this.view.saveTableData(this.data);
-      this.triggerRender();
-      this.rebuildFilterListUI(container);
+      void this.view.saveTableData(this.data).then(() => {
+        this.triggerRender();
+        this.rebuildFilterListUI(container);
+      });
     });
   }
 
@@ -242,7 +244,7 @@ export class FilterHandler {
 
     return rows.filter(row => {
       return rules.every(rule => {
-        const cellValue = String(row.cells[rule.columnId] ?? '');
+        const cellValue = cellToString(row.cells[rule.columnId]);
         const filterValue = rule.value || '';
         const cellLower = cellValue.toLowerCase();
         const filterLower = filterValue.toLowerCase();
@@ -268,7 +270,7 @@ export class FilterHandler {
             return rule.operator === 'gt' ? cellLower > filterLower : cellLower < filterLower;
           }
           default:
-            console.warn(`Unknown filter operator: ${rule.operator}`);
+            console.warn(`Unknown filter operator: ${rule.operator as string}`);
             return true;
         }
       });

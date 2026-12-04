@@ -5,6 +5,7 @@ import { AgentableRow, ColumnDef, DateFormat } from '../types';
 import flatpickr from 'flatpickr';
 // flatpickr CSS is included in styles.scss
 import { format } from 'date-fns';
+import { cellToString } from '../utils/cellValue';
 
 // Map to store instances associated with TD elements
 const flatpickrInstances = new WeakMap<HTMLElement, flatpickr.Instance>();
@@ -44,7 +45,7 @@ export class DateRenderer implements ICellRenderer {
     const formatString = this.formatMap[currentFormat];
 
     // Parse timestamp - handle both number and string for compatibility
-    const timestamp = typeof value === 'number' ? value : parseInt(String(value ?? ''), 10);
+    const timestamp = typeof value === 'number' ? value : parseInt(cellToString(value), 10);
     let displayDate = ''; // Placeholder for empty/invalid
     let currentDate: Date | null = null;
 

@@ -5,6 +5,7 @@ import { positionPopup } from './utils/popup';
 import { createDefaultView, } from './utils/fileUtils';
 import { generateSortId } from './utils/migrateUtils';
 import { isNumericColumn } from './FormulaHandler';
+import { cellToString } from './utils/cellValue';
 
 export class SortHandler {
 
@@ -178,7 +179,7 @@ export class SortHandler {
 
       switch (sortColumn.type) {
         case 'date': {
-          const ts = parseInt(String(rawValue), 10);
+          const ts = parseInt(cellToString(rawValue), 10);
           sortKeys.set(row, isNaN(ts) ? 0 : ts);
           break;
         }
@@ -190,15 +191,15 @@ export class SortHandler {
         case 'formula':
         case 'function': { // 'function' is a legacy alias for 'formula'
           if (isNumericColumn(sortColumn)) {
-            const num = parseFloat(String(rawValue));
+            const num = parseFloat(cellToString(rawValue));
             sortKeys.set(row, isNaN(num) ? 0 : num);
           } else {
-            sortKeys.set(row, stripEmojis(String(rawValue)).toLowerCase());
+            sortKeys.set(row, stripEmojis(cellToString(rawValue)).toLowerCase());
           }
           break;
         }
         default:
-          sortKeys.set(row, stripEmojis(String(rawValue)).toLowerCase());
+          sortKeys.set(row, stripEmojis(cellToString(rawValue)).toLowerCase());
           break;
       }
     });

@@ -69,7 +69,7 @@ export class JsonTableView extends ItemView {
     this.currentFilePath = newFilePath;
 
     // Call parent setState
-    await super.setState(state as Record<string, unknown>, result);
+    await super.setState(state, result);
 
     // Only load and render if:
     // 1. The file path has changed, OR
