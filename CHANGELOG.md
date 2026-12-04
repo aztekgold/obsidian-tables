@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.6.1 (2026-12-04)
+
+### Improvements
+
+- **Filter Value Dropdown:** Filters on Select and Multi-select columns now let you pick the value from the column's options instead of typing it, so typos and casing differences can't silently match nothing.
+- **Add Row While Filtered:** Adding a row while filters are active prefills it from "is" filters (and "contains" on Multi-select columns), so the new row stays visible instead of disappearing straight away.
+- **Filtered Row Count:** The row count under the table shows "3 of 10 Rows" while a filter or search is hiding rows.
+- Removed the date-fns dependency in favour of a small built-in date formatter, which makes the plugin smaller.
+
+### Bug Fixes
+
+- Fixed switching a column between Select and Multi-select creating a bogus combined option (e.g. "a,b") from existing multi-select values.
+- Fixed the row drag handle not being vertically centered, and added padding to the row actions cell.
+- Timers now use the window versions for popout window compatibility.
+
 ## 1.6.0 (2026-12-04)
 
 ### New Features
