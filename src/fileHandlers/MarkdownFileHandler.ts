@@ -4,6 +4,7 @@ import { ITableFileHandler } from './ITableFileHandler';
 import { createDefaultView } from '../utils/fileUtils';
 import { isOldFormat, migrateToAgentable, ensureViewsValid } from '../utils/migrateUtils';
 import { cellToString } from '../utils/cellValue';
+import { extractWikilinkPaths } from '../utils/wikilinks';
 
 const CODE_BLOCK_START = '```json-table';
 const CODE_BLOCK_END = '```';
@@ -78,7 +79,7 @@ export class MarkdownFileHandler implements ITableFileHandler {
     try {
       ensureViewsValid(data);
       const jsonString = JSON.stringify(data, null, 2);
-      const linkPaths = this.extractLinkPaths(data);
+      const linkPaths = this.extractLinkPaths(data, file.path);
       await this.app.vault.process(file, (existingContent) =>
         this.updateMarkdownContent(existingContent, jsonString, linkPaths)
       );
@@ -88,18 +89,29 @@ export class MarkdownFileHandler implements ITableFileHandler {
     }
   }
 
-  private extractLinkPaths(data: TableData): string[] {
+  private extractLinkPaths(data: TableData, sourcePath: string): string[] {
     const linkPaths = new Set<string>();
     const linkColumnIds = data.columns
       .filter(col => col.type === 'link' || col.type === 'wikilink' || col.type === 'notelink')
       .map(col => col.id);
+    // Text cells can contain any number of [[wikilinks]]; surface them too so
+    // they show up in the graph view and backlinks.
+    const textColumnIds = data.columns.filter(col => col.type === 'text').map(col => col.id);
 
-    if (linkColumnIds.length === 0) return [];
+    if (linkColumnIds.length === 0 && textColumnIds.length === 0) return [];
 
     data.rows.forEach(row => {
       linkColumnIds.forEach(colId => {
         const val = row.cells[colId];
         if (val) linkPaths.add(cellToString(val));
+      });
+      textColumnIds.forEach(colId => {
+        const val = row.cells[colId];
+        if (!val) return;
+        for (const linkpath of extractWikilinkPaths(cellToString(val))) {
+          const dest = this.app.metadataCache.getFirstLinkpathDest(linkpath, sourcePath);
+          linkPaths.add(dest ? dest.path : linkpath);
+        }
       });
     });
 

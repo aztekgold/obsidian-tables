@@ -426,6 +426,15 @@ div.json-table-btn--active:hover {
   height: auto;
 }
 
+/* Text cells containing [[wikilinks]] (display mode) */
+.json-table-text-span.has-wikilinks {
+  cursor: pointer;
+}
+
+.json-table-text-span .json-table-text-link {
+  cursor: pointer;
+}
+
 
 
 .json-table-drag-spacer {

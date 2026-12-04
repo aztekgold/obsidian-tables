@@ -38,6 +38,7 @@ import { parseCsv } from './utils/csv';
 import { getHandlerForFile, createDefaultView } from './utils/fileUtils';
 import { generateRowId, generateColId } from './utils/migrateUtils';
 import { cellToString } from './utils/cellValue';
+import { pathWithoutMd, replaceWikilinkTargets } from './utils/wikilinks';
 
 
 
@@ -356,7 +357,7 @@ export default class JsonTablePlugin extends Plugin {
             this.app.vault.on('rename', (file, oldPath) => {
                 // Check if it's a TFile before accessing path
                 if (file instanceof TFile) {
-                    void this.updateLinksInAllTables(oldPath, file.path);
+                    void this.updateLinksInAllTables(oldPath, file);
                 }
             })
         );
@@ -766,7 +767,10 @@ export default class JsonTablePlugin extends Plugin {
     }
 
     /** Helper to process all table files and apply a transformation to link columns */
-    async processLinksInAllTables(predicate: (cellValue: string) => string | null) {
+    async processLinksInAllTables(
+        predicate: (cellValue: string) => string | null,
+        textTransform?: (text: string) => string
+    ) {
         const allFiles = this.app.vault.getFiles();
         const tableFiles = allFiles.filter(f =>
             f.name.endsWith('.table.json') ||
@@ -785,7 +789,8 @@ export default class JsonTablePlugin extends Plugin {
                 if (!data || !data.columns || !data.rows) continue;
 
                 const linkColumns = data.columns.filter(col => col.type === 'link' || col.type === 'wikilink' || col.type === 'notelink').map(col => col.id);
-                if (linkColumns.length === 0) continue;
+                const textColumns = textTransform ? data.columns.filter(col => col.type === 'text').map(col => col.id) : [];
+                if (linkColumns.length === 0 && textColumns.length === 0) continue;
 
                 let dataChanged = false;
                 data.rows.forEach(row => {
@@ -799,6 +804,17 @@ export default class JsonTablePlugin extends Plugin {
                             }
                         }
                     });
+                    if (textTransform) {
+                        textColumns.forEach(colId => {
+                            const val = row.cells[colId];
+                            if (typeof val !== 'string' || !val.includes('[[')) return;
+                            const newValue = textTransform(val);
+                            if (newValue !== val) {
+                                row.cells[colId] = newValue;
+                                dataChanged = true;
+                            }
+                        });
+                    }
                 });
 
                 if (dataChanged) {
@@ -811,10 +827,23 @@ export default class JsonTablePlugin extends Plugin {
     }
 
     /** Scans all relevant table files and updates links matching oldPath to newPath */
-    async updateLinksInAllTables(oldPath: string, newPath: string) {
-        await this.processLinksInAllTables((val) => {
-            return val === oldPath ? newPath : null;
-        });
+    async updateLinksInAllTables(oldPath: string, newFile: TFile) {
+        const newPath = newFile.path;
+
+        // [[wikilinks]] inside text cells may refer to the old file by full
+        // path ("Folder/Note") or just its name ("Note"), with or without .md.
+        const oldName = oldPath.split('/').pop() ?? oldPath;
+        const candidates = new Set([oldPath, pathWithoutMd(oldPath), oldName, pathWithoutMd(oldName)].map(s => s.toLowerCase()));
+        const newLinktext = this.app.metadataCache.fileToLinktext(newFile, '', true);
+        const pointsAtOldFile = (linkpath: string) =>
+            candidates.has(linkpath.toLowerCase()) &&
+            // A bare name only counts if no other file still answers to it.
+            !this.app.metadataCache.getFirstLinkpathDest(linkpath, '');
+
+        await this.processLinksInAllTables(
+            (val) => (val === oldPath ? newPath : null),
+            (text) => replaceWikilinkTargets(text, pointsAtOldFile, newLinktext)
+        );
     }
 
     /** Scans all relevant table files and removes links pointing to the deletedPath */
