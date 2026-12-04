@@ -352,7 +352,7 @@ export class JsonTableView extends ItemView {
     if (!container) return;
     container.empty();
     container.addClass('json-table-view-container');
-    const errorDiv = container.createEl('div', { cls: 'json-table-error' });
+    const errorDiv = container.createDiv({ cls: 'json-table-error' });
     errorDiv.createEl('p', { text: message });
 
     const filePathToShow = this.currentFilePath; // Use path from state

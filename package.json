@@ -1,6 +1,6 @@
 {
   "name": "json-table-plugin",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "Renders JSON files as tables in Obsidian",
   "main": "main.js",
   "scripts": {
@@ -11,11 +11,12 @@
   "author": "",
   "license": "MIT",
   "devDependencies": {
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
     "@types/flatpickr": "^3.0.2",
     "@types/node": "^16.11.6",
     "@typescript-eslint/eslint-plugin": "5.29.0",
     "@typescript-eslint/parser": "5.29.0",
-    "builtin-modules": "3.3.0",
     "esbuild": "^0.25.11",
     "esbuild-sass-plugin": "^3.3.1",
     "obsidian": "latest",

@@ -54,12 +54,12 @@ export class FormulaRenderer implements ICellRenderer {
     container.empty();
 
     if (this.formulaHandler.hasError(row.id, column.id)) {
-      container.createEl('span', {
+      container.createSpan({
         cls: 'json-table-text-span json-table-formula-span json-table-formula-error',
         text: '—',
       });
     } else {
-      container.createEl('span', {
+      container.createSpan({
         cls: 'json-table-text-span json-table-formula-span',
         text: formatFormulaValue(value, column.constraints?.formulaResultKind),
       });

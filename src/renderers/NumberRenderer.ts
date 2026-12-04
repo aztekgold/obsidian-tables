@@ -19,7 +19,7 @@ export class NumberRenderer implements ICellRenderer {
         // Ensure value is a string for display in the span
         const stringValue = value === null || value === undefined ? "" : cellToString(value);
 
-        const span = container.createEl('span', {
+        const span = container.createSpan({
             cls: 'json-table-text-span json-table-number-span'
         });
 

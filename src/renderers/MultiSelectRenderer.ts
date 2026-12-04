@@ -18,7 +18,7 @@ export class MultiSelectRenderer implements ICellRenderer {
     container.empty();
 
     // Create wrapper directly in the td
-    const wrapper = container.createEl('div', {
+    const wrapper = container.createDiv({
       cls: 'json-table-multiselect'
     });
 
@@ -155,7 +155,7 @@ export class MultiSelectRenderer implements ICellRenderer {
     if (selectedValues.length === 0) {
       if (!onRemove) {
         // Display mode - show placeholder
-        wrapper.createEl('span', {
+        wrapper.createSpan({
           text: '',
           cls: 'json-table-dropdown-placeholder'
         });
@@ -167,7 +167,7 @@ export class MultiSelectRenderer implements ICellRenderer {
     selectedValues.forEach(val => {
       const option = allOptions.find(opt => opt.value === val);
 
-      const tagContainer = wrapper.createEl('span', {
+      const tagContainer = wrapper.createSpan({
         cls: 'json-table-dropdown-tag'
       });
 
@@ -178,11 +178,11 @@ export class MultiSelectRenderer implements ICellRenderer {
       }
 
       // Add the text
-      tagContainer.createEl('span', { text: val });
+      tagContainer.createSpan({ text: val });
 
       // If onRemove callback is provided (edit mode), add the "x" button
       if (onRemove) {
-        const removeBtn = tagContainer.createEl('span', {
+        const removeBtn = tagContainer.createSpan({
           text: '×',
           cls: 'json-table-multiselect-tag-remove'
         });

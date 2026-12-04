@@ -39,7 +39,7 @@ export class SortHandler {
   public showSortPopup(button: HTMLButtonElement): void {
     document.querySelector('.json-table-sort-menu')?.remove();
 
-    const menuEl = document.createElement('div');
+    const menuEl = createDiv();
     menuEl.addClass('menu');
     menuEl.addClass('json-table-sort-menu');
     menuEl.addClass('json-table-popup-menu');
@@ -148,7 +148,7 @@ export class SortHandler {
     const onOutsideClick = (ev: MouseEvent) => {
       if (!menuEl.contains(ev.target as Node) && ev.target !== button) cleanup();
     };
-    setTimeout(() => document.addEventListener('click', onOutsideClick, true), 0);
+    window.setTimeout(() => document.addEventListener('click', onOutsideClick, true), 0);
   }
 
   public getSortedRows(): AgentableRow[] {

@@ -1,14 +1,14 @@
-# Tables for Obsidian
+# Tablecraft
 
-Obsidian Tables fills the gap between spreadsheets and Obsidian Bases: portable, single-file tables without a Markdown file for every row — perfect for book lists, project trackers, contacts, and content calendars.
+Tablecraft fills the gap between spreadsheets and Obsidian Bases: portable, single-file tables without a Markdown file for every row — perfect for book lists, project trackers, contacts, and content calendars.
 
 Data lives in a single JSON file, so it's readable in any text editor without being dependant on Obsidian, exportable to CSV in one click, and easy for AI agents to read, update, and reason over without traversing linked notes.
 
-![Tables Showcase](images/obsidian-tables-showcase.png)
+![Tablecraft Showcase](images/obsidian-tables-showcase.png)
 
 ## Support
 
-If you enjoy using Obsidian Tables consider [Buy me a coffee](https://www.buymeacoffee.com/aztekgold)
+If you enjoy using Tablecraft consider [Buy me a coffee](https://www.buymeacoffee.com/aztekgold)
 
 <a href="https://www.buymeacoffee.com/aztekgold" target="_blank">
   <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" width="180">
@@ -116,7 +116,7 @@ Tables integrate with Obsidian's graph view through note link columns:
 ### Community Plugins (Coming Soon)
 
 1. Open **Settings** → **Community plugins**
-2. Click **"Browse"** and search for **"Tables"**
+2. Click **"Browse"** and search for **"Tablecraft"**
 3. Click **"Install"** then **"Enable"**
 
 ### Manual Installation

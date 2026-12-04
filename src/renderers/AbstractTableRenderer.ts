@@ -218,7 +218,7 @@ export abstract class AbstractTableRenderer implements IViewManagerHost, IMenuMa
         let searchDebounceTimer: ReturnType<typeof setTimeout>;
         searchInput.addEventListener('input', () => {
             this.searchHandler.setQuery(searchInput.value);
-            clearTimeout(searchDebounceTimer);
+            window.clearTimeout(searchDebounceTimer);
             searchDebounceTimer = setTimeout(() => this.render(), 200);
         });
 

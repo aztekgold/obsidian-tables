@@ -33,7 +33,7 @@ export class FilterHandler {
   public showFilterPopup(button: HTMLButtonElement): void {
     document.querySelector('.json-table-filter-menu')?.remove();
 
-    const menuEl = document.createElement('div');
+    const menuEl = createDiv();
     menuEl.addClass('menu');
     menuEl.addClass('json-table-filter-menu');
     menuEl.addClass('json-table-popup-menu');
@@ -204,7 +204,7 @@ export class FilterHandler {
     let debounceTimer: ReturnType<typeof setTimeout>;
     valueInput.addEventListener('input', () => {
       rule.value = isDateRangeFilter() ? dateInputValueToTimestamp(valueInput.value) : valueInput.value;
-      clearTimeout(debounceTimer);
+      window.clearTimeout(debounceTimer);
       debounceTimer = setTimeout(() => this.applyFiltersAndRerender(), 400);
     });
 

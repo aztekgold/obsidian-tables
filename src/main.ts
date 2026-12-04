@@ -640,7 +640,7 @@ export default class JsonTablePlugin extends Plugin {
     /** Import CSV file and create a new table file */
     importCSVFile() {
         // Create hidden file input element
-        const input = document.createElement('input');
+        const input = createEl('input');
         input.type = 'file';
         input.accept = '.csv';
         input.addClass('json-table-is-hidden');

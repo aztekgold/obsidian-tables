@@ -16,7 +16,7 @@ export class UrlRenderer extends AbstractLinkRenderer {
         window.open(val, '_blank', 'noopener,noreferrer');
       });
     } else {
-      displayEl.createEl('span', { text: val });
+      displayEl.createSpan({ text: val });
     }
   }
 }

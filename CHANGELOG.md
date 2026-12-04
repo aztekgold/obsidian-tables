@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.5.2 (2026-12-04)
+
+### Changes
+
+- **Renamed to Tablecraft.** Obsidian's community directory doesn't allow plugins to be named after a core feature on its own, so the display name is now "Tablecraft". The plugin id (`tables`) is unchanged, so existing installs, settings and tables are unaffected.
+
+### Improvements
+
+- Use Obsidian's `createDiv`/`createSpan`/`createEl` helpers instead of `document.createElement`, and `window.setTimeout`/`clearTimeout`/`requestAnimationFrame` for popout window compatibility.
+- Replaced the `builtin-modules` build dependency with Node's built-in `module.builtinModules`.
+- Declared `@codemirror/state` and `@codemirror/view` as dev dependencies.
+
 ## 1.5.1 (2026-12-04)
 
 ### Improvements

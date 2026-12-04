@@ -61,7 +61,7 @@ export class DateRenderer implements ICellRenderer {
     }
 
     // Create date wrapper directly in the cell (no content wrapper)
-    const dateWrapper = container.createEl('div', { cls: 'json-table-date-wrapper' });
+    const dateWrapper = container.createDiv({ cls: 'json-table-date-wrapper' });
 
     // Display the formatted date
     const dateSpan = dateWrapper.createSpan({
@@ -78,7 +78,7 @@ export class DateRenderer implements ICellRenderer {
         // Ensure shared container exists for scoping
         let flatpickrContainer = document.body.querySelector('.json-table-flatpickr-container');
         if (!flatpickrContainer) {
-          flatpickrContainer = document.createElement('div');
+          flatpickrContainer = createDiv();
           flatpickrContainer.className = 'json-table-flatpickr-container';
           document.body.appendChild(flatpickrContainer);
         }

@@ -32,7 +32,7 @@ export class DropdownMenu {
         this.props = props;
         this.allOptions = props.options;
 
-        this.menuEl = document.createElement('div');
+        this.menuEl = createDiv();
         this.menuEl.addClass('menu');
         this.menuEl.addClass('json-table-dropdown-menu'); // Custom class for specific styling if needed
         this.menuEl.addClass('bases-toolbar-menu'); // Requested class
@@ -78,7 +78,7 @@ export class DropdownMenu {
         this.positionMenu();
 
         // Focus search
-        setTimeout(() => this.searchInput.focus(), 0);
+        window.setTimeout(() => this.searchInput.focus(), 0);
 
         // Click Outside Handling
         this.closeHandler = (e: MouseEvent) => {
@@ -87,7 +87,7 @@ export class DropdownMenu {
             }
         };
         // Delay adding listener to avoid immediate close
-        setTimeout(() => document.addEventListener('click', this.closeHandler, true), 0);
+        window.setTimeout(() => document.addEventListener('click', this.closeHandler, true), 0);
     }
 
     private positionMenu() {

@@ -12,7 +12,7 @@ export class EmailRenderer extends AbstractLinkRenderer {
       });
       link.addEventListener('click', (e) => e.stopPropagation());
     } else {
-      displayEl.createEl('span', { text: val });
+      displayEl.createSpan({ text: val });
     }
   }
 }

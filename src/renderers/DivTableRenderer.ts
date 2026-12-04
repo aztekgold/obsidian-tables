@@ -66,7 +66,7 @@ export class DivTableRenderer extends AbstractTableRenderer {
         this.renderAddRowButton(this.container);
         this.renderBulkActionBar();
 
-        requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
             if (tableWrapper) {
                 tableWrapper.scrollLeft = scrollLeft;
                 tableWrapper.scrollTop = scrollTop;
@@ -361,7 +361,7 @@ export class DivTableRenderer extends AbstractTableRenderer {
 
             column.display = { ...column.display, width: finalWidth };
             void this.view.saveTableData(this.data);
-            setTimeout(() => { this.isResizing = false; }, 0);
+            window.setTimeout(() => { this.isResizing = false; }, 0);
         };
         document.addEventListener('mousemove', onMouseMove);
         document.addEventListener('mouseup', onMouseUp);

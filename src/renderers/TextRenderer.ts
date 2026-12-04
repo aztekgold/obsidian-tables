@@ -21,7 +21,7 @@ export class TextRenderer implements ICellRenderer {
     // The container is already a flexbox with align-items: center (from .json-table-cell-content)
     // We just need a span inside it to hold the text.
 
-    const span = container.createEl('span', {
+    const span = container.createSpan({
       cls: 'json-table-text-span'
     });
 

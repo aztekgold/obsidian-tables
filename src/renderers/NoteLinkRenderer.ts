@@ -21,7 +21,7 @@ export class NoteLinkRenderer implements ICellRenderer {
     container.empty(); // Clear td
 
     // Add wrapper directly to the cell (no content wrapper)
-    const wrapper = container.createEl('div', {
+    const wrapper = container.createDiv({
       cls: 'json-table-notelink-wrapper'
     });
 
@@ -66,7 +66,7 @@ export class NoteLinkRenderer implements ICellRenderer {
 
     } else {
       // Invalid link or empty: Render placeholder text
-      wrapper.createEl('span', {
+      wrapper.createSpan({
         text: value || '', // Show invalid text or placeholder
         cls: 'json-table-notelink-empty'
       });
@@ -134,7 +134,7 @@ export class NoteLinkRenderer implements ICellRenderer {
     // --- End Suggester Instantiation ---
 
     // Delay focus
-    setTimeout(() => {
+    window.setTimeout(() => {
       input.focus();
       input.select();
     }, 0);
@@ -165,7 +165,7 @@ export class NoteLinkRenderer implements ICellRenderer {
     // Blur listener (save on click away)
     input.addEventListener('blur', (e) => {
       // Delay slightly to allow suggester's save to run first
-      setTimeout(() => {
+      window.setTimeout(() => {
         if (!saveCalled) {
           save(input.value);
         }

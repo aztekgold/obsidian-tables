@@ -16,7 +16,7 @@ export class CheckboxRenderer implements ICellRenderer {
   ): void {
 
     // Create cell content wrapper
-    const cellContent = container.createEl('div', { cls: 'json-table-cell-content json-table-cell-checkbox' });
+    const cellContent = container.createDiv({ cls: 'json-table-cell-content json-table-cell-checkbox' });
 
     const input = cellContent.createEl('input', {
       type: 'checkbox',

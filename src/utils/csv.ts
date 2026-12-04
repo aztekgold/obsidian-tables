@@ -122,7 +122,7 @@ export function generateSimpleCsv(headers: string[], rows: string[][]): string {
 export function downloadCsv(filename: string, content: string) {
     const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
+    const link = createEl('a');
     link.setAttribute('href', url);
     link.setAttribute('download', filename);
     document.body.appendChild(link);

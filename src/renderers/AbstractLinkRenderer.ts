@@ -27,14 +27,14 @@ export abstract class AbstractLinkRenderer implements ICellRenderer {
     };
     renderDisplay(stringValue);
 
-    const span = container.createEl('span', { cls: 'json-table-text-span json-table-is-hidden' });
+    const span = container.createSpan({ cls: 'json-table-text-span json-table-is-hidden' });
     span.contentEditable = 'true';
 
     const startEdit = () => {
       displayEl.addClass('json-table-is-hidden');
       span.removeClass('json-table-is-hidden');
       span.setText(currentValue);
-      setTimeout(() => {
+      window.setTimeout(() => {
         span.focus();
         const range = document.createRange();
         range.selectNodeContents(span);

@@ -33,7 +33,7 @@ class TableEmbedWidget extends WidgetType {
     }
 
     toDOM(view: EditorView): HTMLElement {
-        const container = document.createElement('div');
+        const container = createDiv();
         container.addClass('json-table-embed-container');
         container.setAttribute('src', this.src);
 

@@ -43,7 +43,7 @@ export const ICON_NAMES = {
  * @returns An HTMLElement with the icon
  */
 export function createIconElement(iconName: string, size: number = 14, className?: string): HTMLElement {
-  const iconContainer = document.createElement('span');
+  const iconContainer = createSpan();
   iconContainer.classList.add('json-table-icon');
 
   if (className) {

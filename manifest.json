@@ -1,7 +1,7 @@
 {
   "id": "tables",
-  "name": "Tables",
-  "version": "1.5.1",
+  "name": "Tablecraft",
+  "version": "1.5.2",
   "minAppVersion": "1.4.10",
   "description": "Create and manage interactive, single-file tables with rich column types, sorting, filtering, and embeds - agent-friendly by design!",
   "author": "aztekgold",

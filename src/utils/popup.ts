@@ -71,7 +71,7 @@ export function attachPopupCleanup(popup: HTMLElement, excludeEl: HTMLElement, o
     };
 
     // Use a small timeout to prevent the immediate click that opened the popup from closing it
-    setTimeout(() => document.addEventListener('click', onOutsideClick, true), 0);
+    window.setTimeout(() => document.addEventListener('click', onOutsideClick, true), 0);
 
     return cleanup;
 }

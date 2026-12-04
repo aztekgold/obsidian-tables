@@ -33,7 +33,7 @@ export class TableMenuManager {
         document.querySelector('.json-table-props-menu')?.remove();
 
         // --- Build Bases-style menu panel ---
-        const menuEl = document.createElement('div');
+        const menuEl = createDiv();
         menuEl.addClass('menu');
         menuEl.addClass('bases-toolbar-menu');
         menuEl.addClass('json-table-props-menu');
@@ -127,7 +127,7 @@ export class TableMenuManager {
         // Cleanup on outside click
         attachPopupCleanup(menuEl, button);
 
-        setTimeout(() => searchInput.focus(), 50);
+        window.setTimeout(() => searchInput.focus(), 50);
     }
 
     public showSettingsPopup(button: HTMLButtonElement, e: MouseEvent) {
@@ -137,7 +137,7 @@ export class TableMenuManager {
         // Remove any existing popup
         document.querySelector('.json-table-settings-menu')?.remove();
 
-        const menuEl = document.createElement('div');
+        const menuEl = createDiv();
         menuEl.addClass('menu');
         menuEl.addClass('bases-toolbar-menu');
         menuEl.addClass('json-table-settings-menu');
@@ -259,7 +259,7 @@ export class TableMenuManager {
         let cleanup: () => void = () => { };
         document.querySelector('.json-table-column-menu')?.remove();
 
-        const menuEl = document.createElement('div');
+        const menuEl = createDiv();
         menuEl.addClass('menu');
         menuEl.addClass('bases-toolbar-menu');
         menuEl.addClass('json-table-column-menu');
@@ -400,7 +400,7 @@ export class TableMenuManager {
                     const item = optionsList.createDiv({ cls: 'suggestion-item bases-toolbar-menu-item' });
 
                     if (deepLink?.view === 'option-edit' && deepLink.optionIndex === index) {
-                        setTimeout(() => item.click(), 0);
+                        window.setTimeout(() => item.click(), 0);
                     }
 
                     const info = item.createDiv({ cls: 'bases-toolbar-menu-item-info' });
@@ -424,7 +424,7 @@ export class TableMenuManager {
                             }
                         });
 
-                        editPropContainer.createEl('div', { cls: 'menu-separator' });
+                        editPropContainer.createDiv({ cls: 'menu-separator' });
 
                         const editSection = editPropContainer.createDiv({ cls: 'bases-toolbar-section' });
                         const renameForm = editSection.createDiv({ cls: 'bases-toolbar-menu-form' });
@@ -437,7 +437,7 @@ export class TableMenuManager {
                         });
                         nameInput.spellcheck = false;
                         if (deepLink?.view === 'option-edit' && deepLink.optionIndex === index) {
-                            setTimeout(() => nameInput.focus(), 50);
+                            window.setTimeout(() => nameInput.focus(), 50);
                         }
 
                         nameInput.addEventListener('click', (e) => e.stopPropagation());
@@ -455,7 +455,7 @@ export class TableMenuManager {
                             void (async () => {
                                 await this.host.view.saveTableData(data);
                                 this.host.render();
-                                setTimeout(() => {
+                                window.setTimeout(() => {
                                     const newHeader = this.host.getHeaderCell(colIndex);
                                     if (newHeader) positionPopup(menuEl, newHeader, { align: 'auto' });
                                 }, 0);
@@ -578,7 +578,7 @@ export class TableMenuManager {
                         if (newHeader) this.showEditColumnDialog(newHeader, column, data, colIndex);
                     });
 
-                    formatMenuContainer.createEl('div', { cls: 'menu-separator' });
+                    formatMenuContainer.createDiv({ cls: 'menu-separator' });
 
                     const listItems = this.createMenuSection(formatMenuContainer, 'Formats');
 
@@ -660,7 +660,7 @@ export class TableMenuManager {
             let formulaDebounceTimer: ReturnType<typeof setTimeout>;
             const applyFormulaChange = (displayValue: string) => {
                 runValidation(displayValue);
-                clearTimeout(formulaDebounceTimer);
+                window.clearTimeout(formulaDebounceTimer);
                 formulaDebounceTimer = setTimeout(() => {
                     const result = this.host.formulaHandler.validate(displayValue, data.columns);
                     const { text: storageText } = formulaToStorageText(displayValue, data.columns);
@@ -793,14 +793,14 @@ export class TableMenuManager {
         positionPopup(menuEl, headerCell, { align: 'auto' });
 
         cleanup = attachPopupCleanup(menuEl, headerCell);
-        setTimeout(() => renameInput.focus(), 50);
+        window.setTimeout(() => renameInput.focus(), 50);
     }
 
     public showAddColumnDialog(headerCell: HTMLElement, buttonDiv: HTMLElement, data: TableData, onClose: () => void) {
         let cleanup: () => void = () => { };
         document.querySelector('.json-table-add-column-menu')?.remove();
 
-        const menuEl = document.createElement('div');
+        const menuEl = createDiv();
         menuEl.addClass('menu');
         menuEl.addClass('bases-toolbar-menu');
         menuEl.addClass('json-table-add-column-menu');
@@ -891,6 +891,6 @@ export class TableMenuManager {
         positionPopup(menuEl, buttonDiv, { align: 'auto' });
 
         cleanup = attachPopupCleanup(menuEl, buttonDiv, onClose);
-        setTimeout(() => nameInput.focus(), 50);
+        window.setTimeout(() => nameInput.focus(), 50);
     }
 }
