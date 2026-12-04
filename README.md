@@ -17,7 +17,7 @@ If you enjoy using Tablecraft consider [Buy me a coffee](https://www.buymeacoffe
 ## ✨ Features
 
 ### Multiple Column Types
-- **Text** - Simple text input
+- **Text** - Simple text input; type `[[` to link to any number of notes in one cell (`[[Note]]`, `[[Note|alias]]`, `[[Note#Heading]]`)
 - **Number** - Numeric values with keyboard and clipboard validation
 - **Checkbox** - Boolean toggle
 - **Select** - Single selection from predefined options with custom colours
@@ -73,7 +73,7 @@ if({{ Status }} == "Done", "✅", "⏳")
 
 ### 🔗 Graph View Integration
 
-Tables integrate with Obsidian's graph view through note link columns:
+Tables integrate with Obsidian's graph view through note link columns and `[[wikilinks]]` in text cells (for `.table.md` tables):
 
 ![Graph View Integration](images/obsidian-tables_graph-veiw.gif)
 

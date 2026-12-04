@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6.0 (2026-12-04)
+
+### New Features
+
+- **Wikilinks in Text Cells:** Text cells can now link to any number of notes using `[[Note]]`, `[[Note|alias]]` or `[[Note#Heading]]` syntax, so you no longer need a separate Note Link column for each linked note (#17).
+  - Typing `[[` while editing a text cell opens a note picker, just like in the editor.
+  - When the cell isn't being edited, links render as clickable internal links with hover preview; Cmd/Ctrl-click opens in a new tab. Click elsewhere in the cell to edit the raw text.
+  - Links in text cells of `.table.md` tables appear in the graph view and backlinks.
+  - Renaming a note updates matching wikilinks in text cells across all tables, keeping any heading and alias.
+
+### Fixes
+
+- Pinned `@codemirror/state` and `@codemirror/view` to the versions Obsidian requires, so a clean `npm ci` works again.
+
 ## 1.5.2 (2026-12-04)
 
 ### Changes
