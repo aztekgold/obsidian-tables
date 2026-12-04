@@ -11,8 +11,8 @@
   "author": "",
   "license": "MIT",
   "devDependencies": {
-    "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "^6.44.2",
+    "@codemirror/state": "6.5.0",
+    "@codemirror/view": "6.38.1",
     "@types/flatpickr": "^3.0.2",
     "@types/node": "^16.11.6",
     "@typescript-eslint/eslint-plugin": "5.29.0",
