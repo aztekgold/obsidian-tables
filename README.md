@@ -1,10 +1,14 @@
-# Tablecraft
+# Tablecraft: Tables for Obsidian
 
-Tablecraft fills the gap between spreadsheets and Obsidian Bases: portable, single-file tables without a Markdown file for every row — perfect for book lists, project trackers, contacts, and content calendars.
+Craft interactive tables right inside your Obsidian vault. Tablecraft gives you spreadsheet-style tables with rich column types, formulas, sorting, filtering, saved views and embeds, with each table stored in a single file.
 
-Data lives in a single JSON file, so it's readable in any text editor without being dependant on Obsidian, exportable to CSV in one click, and easy for AI agents to read, update, and reason over without traversing linked notes.
+Use it for book lists, project trackers, reading logs, contacts and content calendars, without creating a Markdown note for every row like Obsidian Bases or Dataview need.
 
-![Tablecraft Showcase](images/obsidian-tables-showcase.png)
+Your data lives in a single JSON file, so it's readable in any text editor without depending on Obsidian, exportable to CSV in one click, and easy for AI agents to read, update and reason over without traversing linked notes.
+
+*Tablecraft was previously named "Tables".*
+
+![Tablecraft table plugin for Obsidian with select, date and note link columns](images/obsidian-tables-showcase.png)
 
 ## Support
 
@@ -113,7 +117,7 @@ Tables integrate with Obsidian's graph view through note link columns and `[[wik
 
 ## 📦 Installation
 
-### Community Plugins (Coming Soon)
+### Community Plugins
 
 1. Open **Settings** → **Community plugins**
 2. Click **"Browse"** and search for **"Tablecraft"**

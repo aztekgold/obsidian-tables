@@ -3,7 +3,7 @@
   "name": "Tablecraft",
   "version": "1.6.1",
   "minAppVersion": "1.4.10",
-  "description": "Create and manage interactive, single-file tables with rich column types, sorting, filtering, and embeds - agent-friendly by design!",
+  "description": "Craft interactive tables with rich column types, formulas, sorting, filtering, views and embeds. A lightweight spreadsheet for your vault, stored in a single file and agent-friendly by design.",
   "author": "aztekgold",
   "authorUrl": "https://github.com/aztekgold",
   "fundingUrl": "https://buymeacoffee.com/aztekgold",
