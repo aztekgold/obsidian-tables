@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.2 (2026-12-17)
+
+### Bug Fixes
+
+- Fixed only the first sort rule being applied: rows that tie on the first sort column are now ordered by the next sort rule, and so on.
+- Fixed the select-all checkbox in the header not lining up with the row checkboxes.
+
 ## 1.6.1 (2026-12-04)
 
 ### Improvements
