@@ -1872,8 +1872,18 @@ th.json-table-buttons-th {
   width: 44px !important;
   flex: 0 0 44px !important;
   min-width: 44px !important;
+  max-width: 44px !important;
+  justify-content: center;
   border-right: 1px solid var(--background-modifier-border);
+  /* Match the body drag-handle cell so the header checkbox lines up with the row checkboxes */
+  padding: 0;
+}
+
+.json-table-div-drag-handle-header .json-table-cell-btn-wrapper {
+  height: 100%;
   padding: 8px 12px;
+  display: flex;
+  align-items: center;
 }
 
 /* Actions Cell */

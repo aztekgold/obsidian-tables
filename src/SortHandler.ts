@@ -157,70 +157,74 @@ export class SortHandler {
     // No sort — return a shallow copy preserving insertion order
     if (rules.length === 0) return [...this.data.rows];
 
-    const { columnId, direction } = rules[0];
-    const sortColumn = this.data.columns.find(c => c.id === columnId);
-    if (!sortColumn) return [...this.data.rows];
+    // Resolve every rule to its column, skipping rules whose column no longer exists
+    const activeRules = rules
+      .map(rule => ({ rule, column: this.data.columns.find(c => c.id === rule.columnId) }))
+      .filter((r): r is { rule: SortRule; column: NonNullable<typeof r.column> } => !!r.column);
+    if (activeRules.length === 0) return [...this.data.rows];
 
     const stripEmojis = (str: string): string =>
       str
         .replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E0}-\u{1F1FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F900}-\u{1F9FF}\u{1FA70}-\u{1FAFF}]/gu, '')
-        .replace(/️/g, '')
+        .replace(/\uFE0F/g, '')
         .trim();
 
-    const sortKeys = new Map<AgentableRow, number | string | null>();
+    type SortKey = number | string | null;
+    const toSortKey = (row: AgentableRow, column: typeof activeRules[number]['column']): SortKey => {
+      const rawValue = row.cells[column.id] ?? '';
+      if (rawValue === '' || rawValue === null || rawValue === undefined) return null;
 
-    this.data.rows.forEach(row => {
-      const rawValue = row.cells[columnId] ?? '';
-
-      if (rawValue === '' || rawValue === null || rawValue === undefined) {
-        sortKeys.set(row, null);
-        return;
-      }
-
-      switch (sortColumn.type) {
+      switch (column.type) {
         case 'date': {
           const ts = parseInt(cellToString(rawValue), 10);
-          sortKeys.set(row, isNaN(ts) ? 0 : ts);
-          break;
+          return isNaN(ts) ? 0 : ts;
         }
         case 'boolean':
         case 'checkbox':
-          sortKeys.set(row, rawValue === 'true' || rawValue === true ? 1 : 0);
-          break;
+          return rawValue === 'true' || rawValue === true ? 1 : 0;
         case 'number':
         case 'formula':
         case 'function': { // 'function' is a legacy alias for 'formula'
-          if (isNumericColumn(sortColumn)) {
+          if (isNumericColumn(column)) {
             const num = parseFloat(cellToString(rawValue));
-            sortKeys.set(row, isNaN(num) ? 0 : num);
-          } else {
-            sortKeys.set(row, stripEmojis(cellToString(rawValue)).toLowerCase());
+            return isNaN(num) ? 0 : num;
           }
-          break;
+          return stripEmojis(cellToString(rawValue)).toLowerCase();
         }
         default:
-          sortKeys.set(row, stripEmojis(cellToString(rawValue)).toLowerCase());
-          break;
+          return stripEmojis(cellToString(rawValue)).toLowerCase();
       }
+    };
+
+    // Precompute one key per rule for each row
+    const sortKeys = new Map<AgentableRow, SortKey[]>();
+    this.data.rows.forEach(row => {
+      sortKeys.set(row, activeRules.map(({ column }) => toSortKey(row, column)));
     });
 
-    return [...this.data.rows].sort((rowA, rowB) => {
-      const valA = sortKeys.get(rowA) ?? null;
-      const valB = sortKeys.get(rowB) ?? null;
-
+    const compareKeys = (valA: SortKey, valB: SortKey, direction: SortRule['direction']): number => {
+      // Empty values always sort last, regardless of direction
       if (valA === null && valB === null) return 0;
       if (valA === null) return 1;
       if (valB === null) return -1;
 
-      // At this point valA and valB are non-null number | string
       let comparison = 0;
       if (typeof valA === 'string' && typeof valB === 'string') {
         comparison = valA.localeCompare(valB);
       } else if (typeof valA === 'number' && typeof valB === 'number') {
         comparison = valA < valB ? -1 : valA > valB ? 1 : 0;
       }
-
       return direction === 'asc' ? comparison : -comparison;
+    };
+
+    return [...this.data.rows].sort((rowA, rowB) => {
+      const keysA = sortKeys.get(rowA) ?? [];
+      const keysB = sortKeys.get(rowB) ?? [];
+      for (let i = 0; i < activeRules.length; i++) {
+        const result = compareKeys(keysA[i] ?? null, keysB[i] ?? null, activeRules[i].rule.direction);
+        if (result !== 0) return result;
+      }
+      return 0;
     });
   }
 }
