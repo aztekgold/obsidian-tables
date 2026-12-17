@@ -126,7 +126,7 @@ Tables integrate with Obsidian's graph view through note link columns and `[[wik
 ### Manual Installation
 
 1. Download the latest release from [GitHub Releases](https://github.com/aztekgold/obsidian-tables/releases)
-2. Extract `main.js`, `manifest.json`, and `styles.css` to `<vault>/.obsidian/plugins/tables/`
+2. Copy `main.js`, `manifest.json`, and `styles.css` into a `.obsidian/plugins/tables/` folder inside your vault
 3. Reload Obsidian
 4. Enable the plugin in **Settings** → **Community plugins**
 

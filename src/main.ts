@@ -9,6 +9,7 @@ import {
     Notice,
     TAbstractFile, // Represents files OR folders
     ViewState,
+    SettingDefinitionItem,
 } from 'obsidian';
 import {
     JsonTableView
@@ -43,6 +44,33 @@ import { pathWithoutMd, replaceWikilinkTargets } from './utils/wikilinks';
 
 
 // --- Settings Tab Implementation ---
+type SettingKey = keyof JsonTableSettings;
+
+const SETTING_TEXT: Record<SettingKey, { name: string; desc: string }> = {
+    tableRenderer: {
+        name: 'Default file format',
+        desc: 'By default, Tables uses .table.md to maximise compatibility and incorporate Obsidian backlink functionality. ' +
+            'This setting only affects creation of new tables.',
+    },
+    stickyActionColumn: {
+        name: 'Sticky action column',
+        desc: 'Keep the action column (add/delete row) visible when scrolling horizontally.',
+    },
+    enableCsvSupport: {
+        name: 'Enable CSV support',
+        desc: 'Allow opening and editing .csv files directly in the table view. Note: Original formatting like extra whitespace might not be preserved perfectly.',
+    },
+    enableBetaFeatures: {
+        name: 'Row reordering',
+        desc: 'Enable row reordering via drag-and-drop. This feature is experimental and may be unstable.',
+    },
+};
+
+const FILE_FORMAT_OPTIONS: Record<string, string> = {
+    default: 'Default (.table.md)',
+    json: 'JSON (.table.json)',
+};
+
 class JsonTableSettingTab extends PluginSettingTab {
     plugin: JsonTablePlugin;
 
@@ -51,75 +79,99 @@ class JsonTableSettingTab extends PluginSettingTab {
         this.plugin = plugin;
     }
 
+    // Declarative settings (Obsidian 1.13+): rendered by Obsidian and indexed by settings search.
+    getSettingDefinitions(): SettingDefinitionItem<SettingKey>[] {
+        return [
+            {
+                ...SETTING_TEXT.tableRenderer,
+                aliases: ['table.md', 'table.json', 'json'],
+                control: { type: 'dropdown', key: 'tableRenderer', options: FILE_FORMAT_OPTIONS, defaultValue: DEFAULT_SETTINGS.tableRenderer },
+            },
+            {
+                ...SETTING_TEXT.stickyActionColumn,
+                control: { type: 'toggle', key: 'stickyActionColumn', defaultValue: DEFAULT_SETTINGS.stickyActionColumn },
+            },
+            {
+                ...SETTING_TEXT.enableCsvSupport,
+                aliases: ['csv'],
+                control: { type: 'toggle', key: 'enableCsvSupport', defaultValue: DEFAULT_SETTINGS.enableCsvSupport },
+            },
+            {
+                type: 'group',
+                heading: 'Experimental',
+                items: [
+                    {
+                        ...SETTING_TEXT.enableBetaFeatures,
+                        aliases: ['drag', 'drop', 'reorder rows', 'beta'],
+                        control: { type: 'toggle', key: 'enableBetaFeatures', defaultValue: DEFAULT_SETTINGS.enableBetaFeatures },
+                    },
+                ],
+            },
+        ];
+    }
+
+    getControlValue(key: string): unknown {
+        return this.plugin.settings[key as SettingKey];
+    }
+
+    async setControlValue(key: string, value: unknown): Promise<void> {
+        await this.applySetting(key as SettingKey, value);
+    }
+
+    /** Saves one setting and runs any side effect it needs. Shared by both settings UIs. */
+    private async applySetting(key: SettingKey, value: unknown): Promise<void> {
+        (this.plugin.settings as unknown as Record<SettingKey, unknown>)[key] = value;
+        await this.plugin.saveSettings();
+
+        if (key === 'stickyActionColumn') {
+            // Reload active views
+            this.plugin.app.workspace.iterateAllLeaves(leaf => {
+                if (leaf.view.getViewType() === VIEW_TYPE_JSON_TABLE) {
+                    const tableView = leaf.view as JsonTableView;
+                    const filePath = tableView.getFilePath();
+                    if (filePath) void tableView.loadFileAndRender(filePath);
+                }
+            });
+        } else if (key === 'enableCsvSupport') {
+            new Notice("Reload required for file extension changes to take full effect.", 7000);
+        }
+    }
+
+    // Fallback for Obsidian versions before 1.13, which don't call getSettingDefinitions().
     display(): void {
-        const {
-            containerEl
-        } = this;
+        const { containerEl } = this;
         containerEl.empty();
 
         new Setting(containerEl)
-            .setName('Default file format')
-            .setDesc(
-                'By default, Tables uses .table.md to maximise compatibility and incorporate Obsidian backlink functionality. ' +
-                'This setting only affects creation of new tables.'
-            )
+            .setName(SETTING_TEXT.tableRenderer.name)
+            .setDesc(SETTING_TEXT.tableRenderer.desc)
             .addDropdown(dropdown => dropdown
-                .addOption('default', 'Default (.table.md)')
-                .addOption('json', 'JSON (.table.json)')
+                .addOptions(FILE_FORMAT_OPTIONS)
                 .setValue(this.plugin.settings.tableRenderer)
-                .onChange(async (value) => {
-                    this.plugin.settings.tableRenderer = value as 'default' | 'json';
-                    await this.plugin.saveSettings();
-                }));
+                .onChange(value => this.applySetting('tableRenderer', value)));
 
         new Setting(containerEl)
-            .setName('Sticky action column')
-            .setDesc('Keep the action column (add/delete row) visible when scrolling horizontally.')
+            .setName(SETTING_TEXT.stickyActionColumn.name)
+            .setDesc(SETTING_TEXT.stickyActionColumn.desc)
             .addToggle(toggle => toggle
                 .setValue(this.plugin.settings.stickyActionColumn)
-                .onChange(async (value) => {
-                    this.plugin.settings.stickyActionColumn = value;
-                    await this.plugin.saveSettings();
-                    // Reload active views
-                    this.plugin.app.workspace.iterateAllLeaves(leaf => {
-                        if (leaf.view.getViewType() === VIEW_TYPE_JSON_TABLE) {
-                            const tableView = leaf.view as JsonTableView;
-                            const filePath = tableView.getFilePath();
-                            if (filePath) void tableView.loadFileAndRender(filePath);
-                        }
-                    });
-                }));
+                .onChange(value => this.applySetting('stickyActionColumn', value)));
 
         new Setting(containerEl)
-            .setName('Enable CSV support')
-            .setDesc('Allow opening and editing .csv files directly in the table view. Note: Original formatting like extra whitespace might not be preserved perfectly.')
+            .setName(SETTING_TEXT.enableCsvSupport.name)
+            .setDesc(SETTING_TEXT.enableCsvSupport.desc)
             .addToggle(toggle => toggle
                 .setValue(this.plugin.settings.enableCsvSupport)
-                .onChange(async (value) => {
-                    this.plugin.settings.enableCsvSupport = value;
-                    await this.plugin.saveSettings();
-                    new Notice("Reload required for file extension changes to take full effect.", 7000);
-                }));
+                .onChange(value => this.applySetting('enableCsvSupport', value)));
 
-        const experimentalHeading = containerEl.createDiv({ cls: 'setting-item setting-item-heading' });
-        const experimentalInfo = experimentalHeading.createDiv({ cls: 'setting-item-info' });
-        experimentalInfo.createDiv({ cls: 'setting-item-name', text: 'Experimental' });
-        experimentalInfo.createDiv({ cls: 'setting-item-description' });
-        experimentalHeading.createDiv({ cls: 'setting-item-control' });
+        new Setting(containerEl).setName('Experimental').setHeading();
 
         new Setting(containerEl)
-            .setName('Row reordering')
-            .setDesc('Enable row reordering via drag-and-drop. This feature is experimental and may be unstable.')
+            .setName(SETTING_TEXT.enableBetaFeatures.name)
+            .setDesc(SETTING_TEXT.enableBetaFeatures.desc)
             .addToggle(toggle => toggle
                 .setValue(this.plugin.settings.enableBetaFeatures)
-                .onChange(async (value) => {
-                    this.plugin.settings.enableBetaFeatures = value;
-                    await this.plugin.saveSettings();
-                }));
-
-
-
-        // Add more settings here later if needed
+                .onChange(value => this.applySetting('enableBetaFeatures', value)));
     }
 }
 

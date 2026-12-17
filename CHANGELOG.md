@@ -7,6 +7,11 @@
 - Fixed only the first sort rule being applied: rows that tie on the first sort column are now ordered by the next sort rule, and so on.
 - Fixed the select-all checkbox in the header not lining up with the row checkboxes.
 
+### Improvements
+
+- **Settings Search:** Tablecraft's settings now appear in Obsidian's settings search (Obsidian 1.13 and later). Older versions of Obsidian keep the existing settings page.
+- Removed the `@aztekgold/agentable` dependency, which also removes `zod` from the dependency tree. Table files and IDs are unchanged.
+
 ## 1.6.1 (2026-12-04)
 
 ### Improvements

@@ -3,14 +3,19 @@ import {
   TableData, ColumnDef, ColumnConstraints, ColumnDisplay,
   AgentableRow, ViewDef, FilterRule, FilterOperator, SortRule,
 } from '../types';
-import {
-  generateRowId as _generateRowId,
-  generateColId as _generateColId,
-  generateViewId as _generateViewId,
-  generateFilterId as _generateFilterId,
-  generateSortId as _generateSortId,
-} from '@aztekgold/agentable/dist/utils';
 import { createDefaultView } from './fileUtils';
+
+// Agentable ID generators, inlined so the plugin doesn't depend on the
+// @aztekgold/agentable package (and its zod dependency) for five one-liners.
+// Formats must stay in step with the Agentable spec.
+const random3Char = (): string =>
+  Math.floor(Math.random() * 46656).toString(36).padStart(3, '0');
+/** 9 chars of base36 time + 3 random chars */
+const _generateRowId = (): string => Date.now().toString(36).padStart(9, '0') + random3Char();
+const _generateColId = (): `col_${string}` => `col_${random3Char()}`;
+const _generateViewId = (): `view_${string}` => `view_${random3Char()}`;
+const _generateFilterId = (): `flt_${string}` => `flt_${random3Char()}`;
+const _generateSortId = (): `srt_${string}` => `srt_${random3Char()}`;
 
 export function isOldFormat(raw: Record<string, unknown>): boolean {
   if (!raw.version) return true;
